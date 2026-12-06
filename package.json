@@ -1,0 +1,13 @@
+{
+  "name": "crypto-price-alert-bot",
+  "version": "1.0.0",
+  "description": "A bilingual (English/Persian) Telegram bot that watches crypto pairs and messages you when one crosses a threshold. No dependencies.",
+  "type": "module",
+  "main": "src/bot.js",
+  "scripts": {
+    "start": "node src/bot.js",
+    "test": "node test/alerts.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

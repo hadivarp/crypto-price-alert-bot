@@ -1,0 +1,46 @@
+[Unit]
+Description=Price Alert Bot
+Documentation=https://github.com/hadivarp/crypto-price-alert-bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=alertbot
+Group=alertbot
+WorkingDirectory=/opt/alertbot
+# The token lives here and nowhere else. systemd reads this file as root before it drops to
+# User=, so the file can stay 600 root:root and the bot never has permission to read it directly.
+EnvironmentFile=/etc/alertbot/alertbot.env
+Environment=DATA_FILE=/var/lib/alertbot/alerts.json
+ExecStart=/usr/bin/node /opt/alertbot/src/bot.js
+Restart=on-failure
+RestartSec=5s
+
+# The bot needs outbound TCP and one state directory. Everything else is taken away.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# Node's JIT writes then executes, so W^X enforcement has to stay off for it to start at all.
+MemoryDenyWriteExecute=no
+ReadWritePaths=/var/lib/alertbot
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=alertbot
+
+[Install]
+WantedBy=multi-user.target
