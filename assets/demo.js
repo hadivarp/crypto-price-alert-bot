@@ -9,6 +9,7 @@ const IDS = [...new Set(Object.values(PAIRS).map((p) => p.id))].join(',');
 const CHIPS = ['/alert btc > 50000', '/alert eth below 1k', '/list', '/help'];
 
 let prices = {};
+let touched = false;
 let alerts = [];
 let nextId = 1;
 
@@ -70,8 +71,9 @@ function handle(text) {
     : S.addedFiring(sym, S[alert.direction], formatPrice(alert.threshold), formatPrice(now));
 }
 
-function submit(text, { instant = false } = {}) {
+function submit(text, { instant = false, seeded = false } = {}) {
   if (!text.trim()) return;
+  if (!seeded) touched = true;
   bubble(text, 'me');
   const reply = handle(text);
   if (instant) bubble(reply, 'bot');
@@ -80,12 +82,17 @@ function submit(text, { instant = false } = {}) {
 
 /* Open on a worked example rather than an empty window. The command below is really parsed and
    really priced, so what the visitor reads first is the bot answering, not a mock-up. */
+/* The opening exchange is a demonstration, not a record: while nobody has
+   typed anything it is re-made on every price refresh, so the price the bot
+   quotes is the same one the table shows. The moment someone sends a message
+   the log becomes theirs and is left alone. */
 function seed() {
+  if (touched) return;
   $('chat').innerHTML = '';
   alerts = [];
   nextId = 1;
   bubble(S.start(''), 'bot');
-  submit(CHIPS[0], { instant: true });
+  submit(CHIPS[0], { instant: true, seeded: true });
 }
 
 /* ---------- panels ---------- */
@@ -159,6 +166,7 @@ async function poll() {
     $('stamp').textContent = 'Prices unavailable';
   }
   renderPrices();
+  seed();
   check();
 }
 
@@ -177,5 +185,5 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 renderAlerts();
-poll().then(seed);
+poll();
 setInterval(poll, 30_000);
